@@ -49,3 +49,31 @@ input[type='number']::-webkit-outer-spin-button {
 input[type='number'] {
   -moz-appearance: textfield;
 }
+
+@media print {
+  html {
+    scroll-behavior: auto;
+  }
+
+  body {
+    background: #fff !important;
+  }
+
+  /* Show all rows in ledger/table containers during PDF generation */
+  .ledger-scroll {
+    max-height: none !important;
+    overflow: visible !important;
+  }
+
+  /* Avoid sticky/fixed elements cutting content in print layout */
+  .sticky {
+    position: static !important;
+  }
+
+  table,
+  tr,
+  td,
+  th {
+    break-inside: avoid;
+  }
+}

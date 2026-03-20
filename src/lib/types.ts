@@ -14,6 +14,10 @@ export interface SimulationSettings {
   startDate: DateString;
   endDate: DateString;
   currentStockPrice: number | null;
+  /** If set, idle cash pool is auto-parked into this strategy each month */
+  cashParkingStrategyId: string | null;
+  /** Used as default PDF filename/title for saved reports */
+  reportName: string;
 }
 
 // --- Monthly Contribution System ---
@@ -51,16 +55,43 @@ export interface ResolvedContribution {
   totalContribution: number; // final resolved amount
 }
 
+// --- Contribution Split Rules ---
+
+/** A percentage split entry for one strategy */
+export interface SplitEntry {
+  strategyId: string;
+  percent: number; // 0-100
+}
+
+/**
+ * Defines how monthly contributions are automatically split across strategies.
+ * The remainder (100% minus sum of entries) stays in the cash pool.
+ * Multiple rules can exist — last matching rule for a month wins (like contribution rules).
+ */
+export interface ContributionSplitRule {
+  id: string;
+  startMonth: MonthKey;
+  endMonth: MonthKey;
+  splits: SplitEntry[];
+  label?: string;
+}
+
 // --- Investment Events (Stock Buys) ---
+
+/** Where the money for a stock buy comes from */
+export type FundingSource =
+  | { type: 'cash_pool' }
+  | { type: 'strategy'; strategyId: string }; // auto-withdraws from this strategy
 
 export interface InvestmentEvent {
   id: string;
   date: DateString;
   stockPrice: number;
   amountInvested: number;    // actual amount deployed
-  investAll: boolean;        // if true, invest entire available cash
+  investAll: boolean;        // if true, invest entire available source
   sharesPurchased: number;   // computed: amountInvested / stockPrice
-  strategyId: string;        // which strategy this belongs to
+  strategyId: string;        // which strategy this belongs to (stock_manual)
+  fundingSource: FundingSource; // where the money comes from
 }
 
 // --- Stock Price Timeline ---
@@ -110,14 +141,27 @@ export interface StrategyAllocation {
   amount: number; // amount moved from cash pool to this strategy
 }
 
+// --- Strategy Withdrawals ---
+
+export interface StrategyWithdrawal {
+  id: string;
+  strategyId: string;
+  date: DateString;
+  amount: number;       // amount withdrawn (from compounded value)
+  withdrawAll: boolean;  // if true, withdraw entire current value
+  purpose?: string;      // e.g. "Stock opportunity", "Rebalancing"
+}
+
 // --- Cash Pool State ---
 
 export interface CashPoolSnapshot {
   month: MonthKey;
   contributionAdded: number;
+  autoSplitToStrategies: Record<string, number>; // strategyId -> auto-split amount
   cashBeforeDeployment: number;
+  withdrawnFromStrategies: number; // money returned from strategy withdrawals
   deployedToStock: number;
-  deployedToStrategies: number;
+  deployedToStrategies: number; // manual allocations only
   cashAfterDeployment: number;
 }
 
@@ -164,8 +208,10 @@ export interface SimulationState {
   contributionRules: ContributionRule[];
   lumpSums: LumpSumAddition[];
   monthOverrides: MonthOverride[];
+  contributionSplitRules: ContributionSplitRule[];
   strategies: Strategy[];
   investmentEvents: InvestmentEvent[];
   strategyAllocations: StrategyAllocation[];
+  strategyWithdrawals: StrategyWithdrawal[];
   stockPriceTimeline: StockPricePoint[];
 }

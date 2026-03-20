@@ -1,6 +1,6 @@
 'use client';
 
-import type { WealthSnapshot } from '@/lib/types';
+import type { WealthSnapshot, Strategy } from '@/lib/types';
 import { Card, CardHeader, CardTitle } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
 import { formatCurrency, formatDate, formatNumber, formatPercent } from '@/lib/utils';
@@ -8,10 +8,16 @@ import { ScrollText } from 'lucide-react';
 
 interface Props {
   timeline: WealthSnapshot[];
+  strategies: Strategy[];
 }
 
-export function WealthLedger({ timeline }: Props) {
+export function WealthLedger({ timeline, strategies }: Props) {
   if (timeline.length === 0) return null;
+  const strategyIds = Array.from(
+    new Set(timeline.flatMap((snap) => Object.keys(snap.fixedReturnValues)))
+  );
+  const getStrategyName = (strategyId: string) =>
+    strategies.find((s) => s.id === strategyId)?.name ?? strategyId;
 
   return (
     <Card>
@@ -23,7 +29,7 @@ export function WealthLedger({ timeline }: Props) {
         <Badge>{timeline.length} data points</Badge>
       </CardHeader>
 
-      <div className="overflow-auto max-h-96 rounded-xl border border-slate-200">
+      <div className="ledger-scroll overflow-auto max-h-96 rounded-xl border border-slate-200">
         <table className="w-full text-sm">
           <thead className="bg-slate-50 sticky top-0 z-10">
             <tr>
@@ -32,6 +38,14 @@ export function WealthLedger({ timeline }: Props) {
               <th className="text-right px-3 py-2.5 text-slate-600 font-medium">Price</th>
               <th className="text-right px-3 py-2.5 text-slate-600 font-medium">Stock Value</th>
               <th className="text-right px-3 py-2.5 text-slate-600 font-medium">Cash</th>
+              {strategyIds.map((strategyId) => (
+                <th
+                  key={strategyId}
+                  className="text-right px-3 py-2.5 text-slate-600 font-medium whitespace-nowrap"
+                >
+                  {getStrategyName(strategyId)}
+                </th>
+              ))}
               <th className="text-right px-3 py-2.5 text-slate-600 font-medium">Contributed</th>
               <th className="text-right px-3 py-2.5 text-slate-600 font-medium">Total Wealth</th>
               <th className="text-right px-3 py-2.5 text-slate-600 font-medium">Return</th>
@@ -58,6 +72,14 @@ export function WealthLedger({ timeline }: Props) {
                 <td className="px-3 py-2 text-right font-mono text-amber-600">
                   {formatCurrency(snap.cashPool)}
                 </td>
+                {strategyIds.map((strategyId) => {
+                  const value = snap.fixedReturnValues[strategyId] ?? 0;
+                  return (
+                    <td key={strategyId} className="px-3 py-2 text-right font-mono text-emerald-600">
+                      {value > 0 ? formatCurrency(value) : '—'}
+                    </td>
+                  );
+                })}
                 <td className="px-3 py-2 text-right font-mono text-slate-500">
                   {formatCurrency(snap.totalContributed)}
                 </td>

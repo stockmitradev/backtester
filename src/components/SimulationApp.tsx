@@ -8,12 +8,14 @@ import { ContributionPlanner } from './panels/ContributionPlanner';
 import { InvestmentEvents } from './panels/InvestmentEvents';
 import { StockPriceTimeline } from './panels/StockPriceTimeline';
 import { StrategyPanel } from './panels/StrategyPanel';
+import { ContributionSplitPanel } from './panels/ContributionSplitPanel';
 import { StickyWealthSummary } from './panels/StickyWealthSummary';
 import { WealthLedger } from './panels/WealthLedger';
 import { WealthChart } from './charts/WealthChart';
 import { CashPoolChart, AllocationPieChart } from './charts/BreakdownChart';
 import { PriceChart } from './charts/PriceChart';
-import { Sparkles } from 'lucide-react';
+import { Button } from './ui/Button';
+import { Sparkles, Printer } from 'lucide-react';
 
 export function SimulationApp() {
   const [state, dispatch] = useReducer(reducer, initialState);
@@ -30,6 +32,16 @@ export function SimulationApp() {
     state.contributionRules.length > 0 ||
     state.investmentEvents.length > 0 ||
     state.stockPriceTimeline.length > 0;
+
+  const handleDownloadPdf = () => {
+    const previousTitle = document.title;
+    const cleanName = state.settings.reportName.trim();
+    document.title = cleanName || 'wealthlab-report';
+    window.print();
+    window.setTimeout(() => {
+      document.title = previousTitle;
+    }, 300);
+  };
 
   return (
     <SimulationContext.Provider value={{ state, dispatch }}>
@@ -50,6 +62,10 @@ export function SimulationApp() {
                 </p>
               </div>
               <div className="hidden sm:flex items-center gap-2 text-xs text-slate-400">
+                <Button onClick={handleDownloadPdf} variant="secondary" size="sm">
+                  <Printer className="h-3.5 w-3.5" />
+                  Print / Save PDF
+                </Button>
                 <span className="px-2 py-1 rounded-lg bg-slate-100 text-slate-500 font-medium">
                   {state.settings.startDate} → {state.settings.endDate}
                 </span>
@@ -68,9 +84,11 @@ export function SimulationApp() {
               <InvestmentEvents />
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <StockPriceTimeline />
                 <StrategyPanel />
+                <ContributionSplitPanel />
               </div>
+
+              <StockPriceTimeline />
 
               {/* Charts */}
               {hasData && result && (
@@ -96,7 +114,7 @@ export function SimulationApp() {
                     <div /> {/* Balance grid */}
                   </div>
 
-                  <WealthLedger timeline={result.wealthTimeline} />
+                  <WealthLedger timeline={result.wealthTimeline} strategies={state.strategies} />
                 </>
               )}
 

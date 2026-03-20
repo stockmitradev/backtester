@@ -5,6 +5,8 @@ export const sampleState: SimulationState = {
     startDate: '2020-01-01',
     endDate: '2025-03-01',
     currentStockPrice: 485,
+    cashParkingStrategyId: null, // set to 'fd_strategy' to auto-park idle cash
+    reportName: 'wealthlab-sample-report',
   },
   contributionRules: [
     {
@@ -40,6 +42,17 @@ export const sampleState: SimulationState = {
     { month: '2020-05', amount: 0, reason: 'COVID lockdown — paused' },
     { month: '2023-12', amount: 100000, reason: 'Extra savings from freelance project' },
   ],
+  contributionSplitRules: [
+    {
+      id: 'split-1',
+      startMonth: '2023-07',
+      endMonth: '2025-03',
+      splits: [
+        { strategyId: 'fd_strategy', percent: 20 },
+      ],
+      label: 'Auto 20% to FD from senior phase',
+    },
+  ],
   strategies: [
     {
       id: 'stock_manual',
@@ -57,21 +70,31 @@ export const sampleState: SimulationState = {
     },
   ],
   investmentEvents: [
-    { id: 'inv-1', date: '2020-03-23', stockPrice: 162, amountInvested: 75000, investAll: true, sharesPurchased: 75000 / 162, strategyId: 'stock_manual' },
-    { id: 'inv-2', date: '2020-06-15', stockPrice: 198, amountInvested: 50000, investAll: false, sharesPurchased: 50000 / 198, strategyId: 'stock_manual' },
-    { id: 'inv-3', date: '2020-10-01', stockPrice: 220, amountInvested: 100000, investAll: false, sharesPurchased: 100000 / 220, strategyId: 'stock_manual' },
-    { id: 'inv-4', date: '2021-02-01', stockPrice: 310, amountInvested: 50000, investAll: false, sharesPurchased: 50000 / 310, strategyId: 'stock_manual' },
-    { id: 'inv-5', date: '2021-04-15', stockPrice: 280, amountInvested: 250000, investAll: false, sharesPurchased: 250000 / 280, strategyId: 'stock_manual' },
-    { id: 'inv-6', date: '2022-02-24', stockPrice: 245, amountInvested: 200000, investAll: false, sharesPurchased: 200000 / 245, strategyId: 'stock_manual' },
-    { id: 'inv-7', date: '2022-06-15', stockPrice: 230, amountInvested: 300000, investAll: true, sharesPurchased: 300000 / 230, strategyId: 'stock_manual' },
-    { id: 'inv-8', date: '2023-03-15', stockPrice: 320, amountInvested: 400000, investAll: false, sharesPurchased: 400000 / 320, strategyId: 'stock_manual' },
-    { id: 'inv-9', date: '2024-01-15', stockPrice: 410, amountInvested: 300000, investAll: false, sharesPurchased: 300000 / 410, strategyId: 'stock_manual' },
-    { id: 'inv-10', date: '2024-06-01', stockPrice: 440, amountInvested: 200000, investAll: false, sharesPurchased: 200000 / 440, strategyId: 'stock_manual' },
+    { id: 'inv-1', date: '2020-03-23', stockPrice: 162, amountInvested: 75000, investAll: true, sharesPurchased: 75000 / 162, strategyId: 'stock_manual', fundingSource: { type: 'cash_pool' } },
+    { id: 'inv-2', date: '2020-06-15', stockPrice: 198, amountInvested: 50000, investAll: false, sharesPurchased: 50000 / 198, strategyId: 'stock_manual', fundingSource: { type: 'cash_pool' } },
+    { id: 'inv-3', date: '2020-10-01', stockPrice: 220, amountInvested: 100000, investAll: false, sharesPurchased: 100000 / 220, strategyId: 'stock_manual', fundingSource: { type: 'cash_pool' } },
+    { id: 'inv-4', date: '2021-02-01', stockPrice: 310, amountInvested: 50000, investAll: false, sharesPurchased: 50000 / 310, strategyId: 'stock_manual', fundingSource: { type: 'cash_pool' } },
+    { id: 'inv-5', date: '2021-04-15', stockPrice: 280, amountInvested: 250000, investAll: false, sharesPurchased: 250000 / 280, strategyId: 'stock_manual', fundingSource: { type: 'cash_pool' } },
+    { id: 'inv-6', date: '2022-02-24', stockPrice: 245, amountInvested: 200000, investAll: false, sharesPurchased: 200000 / 245, strategyId: 'stock_manual', fundingSource: { type: 'cash_pool' } },
+    { id: 'inv-7', date: '2022-06-15', stockPrice: 230, amountInvested: 300000, investAll: true, sharesPurchased: 300000 / 230, strategyId: 'stock_manual', fundingSource: { type: 'cash_pool' } },
+    { id: 'inv-8', date: '2023-03-15', stockPrice: 320, amountInvested: 400000, investAll: false, sharesPurchased: 400000 / 320, strategyId: 'stock_manual', fundingSource: { type: 'cash_pool' } },
+    { id: 'inv-9', date: '2024-01-15', stockPrice: 410, amountInvested: 300000, investAll: false, sharesPurchased: 300000 / 410, strategyId: 'stock_manual', fundingSource: { type: 'strategy', strategyId: 'fd_strategy' } },
+    { id: 'inv-10', date: '2024-06-01', stockPrice: 440, amountInvested: 200000, investAll: false, sharesPurchased: 200000 / 440, strategyId: 'stock_manual', fundingSource: { type: 'cash_pool' } },
   ],
   strategyAllocations: [
     { id: 'alloc-1', strategyId: 'fd_strategy', date: '2021-06-01', amount: 100000 },
     { id: 'alloc-2', strategyId: 'fd_strategy', date: '2022-04-01', amount: 150000 },
     { id: 'alloc-3', strategyId: 'fd_strategy', date: '2023-07-01', amount: 200000 },
+  ],
+  strategyWithdrawals: [
+    {
+      id: 'wd-1',
+      strategyId: 'fd_strategy',
+      date: '2024-01-10',
+      amount: 120000,
+      withdrawAll: false,
+      purpose: 'Stock dip opportunity — moved to cash for stock buy',
+    },
   ],
   stockPriceTimeline: [
     { id: 'sp-1', date: '2020-01-01', price: 250, isInvestmentDate: false },
